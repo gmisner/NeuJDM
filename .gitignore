@@ -74,6 +74,10 @@ docs/_build/
 # PyBuilder
 target/
 
+# Swift Package Manager
+.build/
+.swiftpm/
+
 # Jupyter Notebook
 .ipynb_checkpoints
 

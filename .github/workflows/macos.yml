@@ -1,0 +1,43 @@
+name: macOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Build native targets and tests
+        run: swift build --build-tests
+
+      - name: Run deterministic tests
+        run: swift test
+
+      - name: Verify no Python is bundled in native targets
+        run: |
+          app=.build/debug/NeuJDMApp
+          agent=.build/debug/NeuJDMBackgroundAgent
+          test -x "$app"
+          test -x "$agent"
+          for binary in "$app" "$agent"; do
+            if otool -L "$binary" | grep -i python; then
+              echo "Unexpected Python dependency in $binary" >&2
+              exit 1
+            fi
+          done
+          if find .build/debug -maxdepth 1 -name '*.py' -print -quit | grep -q .; then
+            echo "Unexpected bundled Python source in .build/debug" >&2
+            exit 1
+          fi

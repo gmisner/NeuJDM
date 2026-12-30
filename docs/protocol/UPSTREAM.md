@@ -12,9 +12,9 @@ fixtures are in `tests/data/protocol/`.
 
 Upstream talks to the service by identifying itself as the official Windows
 client: it sends a fixed `client_type` and `jdam_version`, a `cov_check` digest
-built from a constant taken from `jdm.exe`, and no `User-Agent`
-(`downloader.py:26-54`, `:32-34`). A valid subscription login is still required
-for the account endpoints.
+built from a constant taken from `jdm.exe` (`downloader.py:26-54`). It does not
+copy the official client's `User-Agent`, but it does send one (see Endpoints).
+A valid subscription login is still required for the account endpoints.
 
 Whether Jeppesen allows a third-party client to do this is **unknown**.
 
@@ -42,6 +42,26 @@ Common to all requests (`downloader.py:36-54`):
 | `jdam_version` | `3.16.0.2` |
 | `client_type` | `jdmx_win` |
 | `cov_check` | hex MD5 of the same date string plus a constant (`downloader.py:30`) |
+
+### What actually goes on the wire
+
+Observed against a loopback server with fake values, using `requests` 2.34.2 and
+`urllib3` 2.8.1. `pyproject.toml` does not pin either tightly.
+
+- `User-Agent: python-urllib3/2.8.1`. `downloader.py:34` sets the session value
+  to `None`, which drops the `requests` default, and `urllib3` then adds its own.
+- `Accept: */*`, `Accept-Encoding: gzip, deflate`, `Connection: keep-alive`,
+  `Host`, and the `Date` header above.
+- Query values are form encoded: `+` is sent as `%2B`, `/` as `%2F`, `=` as
+  `%3D`, `@` as `%40`, and a space as `+`.
+
+A base64 `pwhash` can contain `+`. Swift 6.4.4 on macOS 27.2.1 builds
+`?pwhash=a+b/c%3D%3D` from a `URLComponents.queryItems` value of `a+b/c==`, so
+`+` is left bare. Apple's
+[`queryItems` note](https://developer.apple.com/documentation/foundation/nsurlcomponents/queryitems)
+says you may need to percent-encode it yourself. #3 should send `%2B` to match
+upstream (`pwhash_query_encoding` in `requests.json`). How the server treats a
+bare `+`, or which `User-Agent` it accepts, is **unverified**.
 
 | Purpose | Path | Sends login | Other parameters | Upstream checks | Lines |
 | --- | --- | --- | --- | --- | --- |
@@ -115,8 +135,15 @@ IDs). Treat the saved XML as private.
 
 Behavior to know about (`downloader.py:138-213`, `main.py:264-301`):
 
-- Writes to `<name>.download`, then renames. No timeout, retry, resume or lock.
-- A file that already exists is skipped and never checked again.
+- Database, SFF and OEM downloads write to `<name>.download`, then rename. No
+  timeout, retry, resume or lock.
+- The keychain does **not** do this. `write_bytes` truncates and rewrites
+  `grm_feat_key.zip` in place on every `refresh` (`downloader.py:136`). Any HTTP
+  200 body replaces the previous copy, and an interrupted write can leave a
+  partial file. `services.xml` is also written in place (`downloader.py:118`),
+  though only after `response_code` is checked.
+- A database, SFF or OEM file that already exists is skipped and never checked
+  again (`main.py:269-297`).
 - A CRC mismatch leaves the `.download` file behind.
 - Only the services call reads `response_code`. An error page returned with
   HTTP 200 would be saved as an SFF, OEM package or keychain (and as a database
@@ -131,11 +158,12 @@ Upstream calls its chart support experimental and not byte-identical to JDM.
 
 | Area | NeuJDM |
 | --- | --- |
-| Request paths, parameter names, `pwhash`, `cov_check`, date format | Match upstream (subject to the owner decision above). Use a POSIX locale for the date. |
+| Method, paths, parameter names and encoding, `pwhash`, `cov_check`, date format | Match upstream (subject to the owner decision above). Use a POSIX locale for the date. |
 | Parsing of the elements above, chart grouping key | Match, using the fixtures and Python as the oracle. |
 | Credential storage | **Differ**: Keychain per account UUID, never JSON. Don't keep the password. |
 | Unknown category | **Differ**: keep the rest of the list, mark that service "needs review" and don't download it. |
 | Merged chart group | **Differ**: keep each member's identity and type so policy can see them; a mixed group is blocked for review. |
+| Keychain | **Differ**: stage to a temp file, check it opens as a zip, then atomically replace. Keep the last good copy on failure. |
 | Integrity | **Differ**: check size and CRC where given, reject obvious error bodies, never publish a partial file. Record "unverified by provider" where there is no checksum. |
 | Cache | **Differ**: namespace by account, and validate every server string used in a path. |
 | OEM download | **Differ**: although the endpoint takes no login, only request packages listed by an entitled account's current service list. Never guess names or versions. |

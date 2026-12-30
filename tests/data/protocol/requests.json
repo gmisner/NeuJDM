@@ -118,6 +118,11 @@
       "utc": "2026-01-02T03:04:05Z",
       "date": "Fri Jan 02 03:04:05 2026",
       "md5_hex": "6c7483449035574132ce9123ca4b2e7a"
+    },
+    "pwhash_query_encoding": {
+      "password": "example-password-38",
+      "base64_md5": "cW0JHOn+GV79N/vrzZ5+QQ==",
+      "query_value": "cW0JHOn%2BGV79N%2FvrzZ5%2BQQ%3D%3D"
     }
   }
 }

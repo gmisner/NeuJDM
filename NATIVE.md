@@ -11,8 +11,9 @@ are a minimal Swift 6 scaffold for the architecture in
 - `NeuJDMApp` — SwiftUI application target.
 - `NeuJDMBackgroundAgent` — background-agent executable target.
 
-The scaffold does not bundle Python, access credentials, perform network
-requests, or write media.
+The app and agent do not bundle Python, access credentials, perform network
+requests, or write media. The core library has Keychain and login code that
+neither calls yet; see [docs/protocol/AUTH.md](docs/protocol/AUTH.md).
 
 ## Build and test on macOS
 

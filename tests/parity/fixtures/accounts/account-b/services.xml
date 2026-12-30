@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sanitized account B fixture. Same service identity as account A, different account metadata. Synthetic data only. -->
+<getserviceslist>
+  <customer_id>2002</customer_id>
+  <customer_num>222</customer_num>
+  <email>test+account-b@example.com</email>
+  <customer_name>Test Account B</customer_name>
+  <service>
+    <customer_number>222</customer_number>
+    <category>10</category>
+    <service_code>TESTSHARED</service_code>
+    <unique_service_id>200001</unique_service_id>
+    <service_type>NavData</service_type>
+    <avionics>Garmin G1000</avionics>
+    <coverage_desc>Americas</coverage_desc>
+    <filename>shared_identity.zip</filename>
+    <version>2501</version>
+    <file_size>512</file_size>
+    <file_crc>12345678</file_crc>
+    <version_start_date>2025-01-01 00:00:00</version_start_date>
+    <version_end_date>2025-01-31 23:59:59</version_end_date>
+    <media>
+      <card_type>2</card_type>
+      <card_format>0</card_format>
+      <required>1</required>
+    </media>
+  </service>
+  <response_code>0x0</response_code>
+</getserviceslist>

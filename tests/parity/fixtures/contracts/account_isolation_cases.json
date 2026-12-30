@@ -1,0 +1,48 @@
+{
+  "contract": "account-isolation",
+  "status": "draft-for-issues-3-4-6",
+  "source": "docs/ARCHITECTURE.md#design",
+  "notes": [
+    "Draft fixture describing isolation expectations for native account namespaces.",
+    "Python upstream uses a single global data directory and is not an isolation oracle; native behavior is required to diverge here.",
+    "Issue #3 owns Keychain/session handling and issue #4 owns account namespaces; reconcile naming with those issues.",
+    "All UUIDs, emails and services are synthetic."
+  ],
+  "accounts": [
+    {
+      "id": "00000000-0000-4000-8000-00000000000a",
+      "label": "synthetic-account-a",
+      "email": "test+account-a@example.com",
+      "servicesFixture": "accounts/account-a/services.xml"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000000b",
+      "label": "synthetic-account-b",
+      "email": "test+account-b@example.com",
+      "servicesFixture": "accounts/account-b/services.xml"
+    }
+  ],
+  "sharedServiceIdentity": {
+    "unique_service_id": "200001",
+    "service_code": "TESTSHARED",
+    "version": "2501",
+    "filename": "shared_identity.zip"
+  },
+  "namespaces": [
+    "credentials",
+    "session",
+    "metadata",
+    "downloads",
+    "history",
+    "logs"
+  ],
+  "requiredBehaviors": [
+    "Each account UUID maps to disjoint credential, session, metadata, download, history and log namespaces.",
+    "Accounts sharing the same service identity and version cannot read, overwrite, publish into, or select each other's cached artifacts.",
+    "Authentication failure for one account does not invalidate another account's session or credentials.",
+    "Removing one account's data does not remove or corrupt another account's data.",
+    "Operations on an account without an explicit account context fail closed.",
+    "No credentials, password hashes, session tokens or authorization headers appear in metadata JSON or logs.",
+    "Concurrent writes use cross-process locks and atomic replacement."
+  ]
+}

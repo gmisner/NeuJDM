@@ -1,0 +1,125 @@
+{
+  "contract": "download-integrity-and-failure",
+  "status": "draft-for-issue-7",
+  "source": "docs/ARCHITECTURE.md#integrity-and-release-gates",
+  "notes": [
+    "Draft fixture describing native staging, verification and atomic publish expectations.",
+    "Issue #7 owns the download engine contract and error taxonomy.",
+    "All payloads are synthetic; tests must use local stubs and must never contact Jeppesen endpoints.",
+    "Python reference gaps: upstream checks CRC32 when present but does not check file_size, leaves a .download file on checksum failure, and does not clean up an interrupted stage. Native must be stricter."
+  ],
+  "fixturePayload": {
+    "path": "downloads/sample.bin",
+    "size": 42,
+    "crc32Hex": "0bb2c0d3",
+    "sha256": "7438c92db218bd427a5f92ce42f4cfbbbba96b9c22163072f251233f40d8dfc2"
+  },
+  "cases": [
+    {
+      "id": "success-with-crc-and-size",
+      "scenario": "provider returns expected bytes with matching size and CRC32",
+      "expected": {
+        "publish": true,
+        "finalState": "downloaded",
+        "stageRemoved": true
+      }
+    },
+    {
+      "id": "success-without-optional-crc",
+      "scenario": "provider omits CRC32 but size matches",
+      "expected": {
+        "publish": true,
+        "finalState": "downloaded",
+        "stageRemoved": true
+      }
+    },
+    {
+      "id": "size-mismatch",
+      "scenario": "provider returns fewer or more bytes than declared file_size",
+      "expected": {
+        "publish": false,
+        "error": "integrity_size_mismatch",
+        "finalAbsent": true,
+        "stageRemovedOrQuarantined": true
+      }
+    },
+    {
+      "id": "crc-mismatch",
+      "scenario": "provider returns bytes whose CRC32 differs from declared file_crc",
+      "expected": {
+        "publish": false,
+        "error": "integrity_checksum_mismatch",
+        "finalAbsent": true,
+        "stageRemovedOrQuarantined": true
+      }
+    },
+    {
+      "id": "truncated-stream",
+      "scenario": "stream ends early or transport drops mid-body",
+      "expected": {
+        "publish": false,
+        "error": "transport_or_integrity_failure",
+        "finalAbsent": true,
+        "stageRemovedOrQuarantined": true
+      }
+    },
+    {
+      "id": "http-error",
+      "scenario": "provider responds with non-success HTTP status",
+      "expected": {
+        "publish": false,
+        "error": "http_failure",
+        "finalAbsent": true,
+        "stageRemovedOrQuarantined": true,
+        "credentialsInError": false
+      }
+    },
+    {
+      "id": "auth-failure",
+      "scenario": "provider rejects credentials or no credential exists for the selected account",
+      "expected": {
+        "publish": false,
+        "error": "authentication_failure",
+        "finalAbsent": true,
+        "otherAccountsAffected": false,
+        "credentialsInError": false
+      }
+    },
+    {
+      "id": "interrupted-stage-resume-or-restart",
+      "scenario": "process exits or is killed while staging a download",
+      "expected": {
+        "publish": false,
+        "finalAbsent": true,
+        "recovery": "restart_from_clean_stage_or_quarantine",
+        "mediaTouched": false
+      }
+    },
+    {
+      "id": "duplicate-job-deduplication",
+      "scenario": "same account/service/version job requested twice concurrently",
+      "expected": {
+        "singleActiveDownload": true,
+        "singleAtomicPublish": true
+      }
+    },
+    {
+      "id": "excluded-service-download-boundary",
+      "scenario": "policy marks service excluded before download starts or after cache exists",
+      "expected": {
+        "publish": false,
+        "error": "policy_blocked",
+        "finalAbsent": true,
+        "existingCachePreserved": true
+      }
+    }
+  ],
+  "invariants": [
+    "Downloads stage before verification and publish atomically; distinguish downloaded from installed.",
+    "Verify provider-declared size and checksum when available; fail closed on mismatch or unknown integrity.",
+    "No partial or unverified artifact may appear at the final destination path.",
+    "Errors and logs never include credentials, password hashes, tokens or full authorization parameters.",
+    "No automatic media writing; transfer must show a preview and require confirmation.",
+    "Failures are isolated per account/service/job and bounded retries do not delete media or cached files."
+  ]
+}

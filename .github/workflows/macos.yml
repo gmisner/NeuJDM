@@ -37,7 +37,18 @@ jobs:
               exit 1
             fi
           done
-          if find .build/debug -maxdepth 1 -name '*.py' -print -quit | grep -q .; then
+          # Prove the scan follows SwiftPM's symlinked .build/debug directory.
+          canary=.build/debug/__python_bundle_canary.py
+          trap 'rm -f "$canary"' EXIT
+          : > "$canary"
+          if ! find -H .build/debug -maxdepth 1 -type f -name '*.py' -print -quit | grep -qx "$canary"; then
+            echo "Python scan self-test failed: canary not detected in .build/debug" >&2
+            exit 1
+          fi
+          rm -f "$canary"
+
+          if find -H .build/debug -maxdepth 1 -type f -name '*.py' -print -quit | grep -q .; then
             echo "Unexpected bundled Python source in .build/debug" >&2
             exit 1
           fi
+          echo "No Python bundled in native targets"

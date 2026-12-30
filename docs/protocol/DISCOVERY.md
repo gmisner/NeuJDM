@@ -30,8 +30,9 @@ Every mixed bundle stays blocked, as `UPSTREAM.md` asks. The architecture says
 ## Not done
 
 - Fetching and keeping the last good copy. The fetch has to respect
-  `AuthService`'s rejected state, which needs a change to the auth code, and
-  live use still waits on the owner's license decision.
+  `AuthService`'s rejected state, which needs a change to the auth code. The
+  owner has confirmed that Jeppesen will allow a third-party client, so the
+  license no longer blocks that design.
 - Download artifacts (filename, size, CRC, SFF, OEM, media). That's #7, which
   also has to validate any server string used in a path.
 - Stability of identifiers, field values and bundle shape against real

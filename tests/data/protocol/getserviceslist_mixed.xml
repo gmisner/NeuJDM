@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic. Checksums and sizes do not correspond to real files. -->
+<getserviceslist>
+  <service>
+    <category>10</category>
+    <unique_service_id>900001</unique_service_id>
+    <service_code>FAKE-NAV</service_code>
+    <service_type>NavData</service_type>
+    <avionics>Synthetic Avionics</avionics>
+    <coverage_desc>Testland</coverage_desc>
+    <version>2601</version>
+    <display_version>2601</display_version>
+    <version_start_date>2026-01-22 00:00:00</version_start_date>
+    <version_end_date>2026-02-19 00:00:00</version_end_date>
+    <filename>fake_nav_2601.zip</filename>
+    <file_size>1024</file_size>
+    <file_crc>0a1b2c3d</file_crc>
+    <serial_number></serial_number>
+    <garmin_sec_id>1</garmin_sec_id>
+    <avionics_id>0000000F</avionics_id>
+    <oem_garmin>1</oem_garmin>
+    <oem_garmin_sff_filenames>fake_a.sff,fake_b.sff</oem_garmin_sff_filenames>
+    <oem_garmin_sff_db_type>1</oem_garmin_sff_db_type>
+    <oem_package_name>FakeOEM</oem_package_name>
+    <oem_package_filesize>512</oem_package_filesize>
+    <media>
+      <card_type>2</card_type>
+    </media>
+  </service>
+  <service>
+    <category>1</category>
+    <unique_service_id>900002</unique_service_id>
+    <service_code>FAKE-CARD</service_code>
+    <service_type>NavData</service_type>
+    <avionics>Synthetic Avionics</avionics>
+    <coverage_desc>Testland</coverage_desc>
+    <version>2601</version>
+    <display_version>2601</display_version>
+    <version_start_date>2026-01-22 00:00:00</version_start_date>
+    <version_end_date>2026-02-19 00:00:00</version_end_date>
+    <filename>fake_card_2601.bin</filename>
+    <file_size>2048</file_size>
+    <file_crc></file_crc>
+    <media>
+      <card_type>7</card_type>
+      <card_size_min>4194304</card_size_min>
+      <card_size_max>16777216</card_size_max>
+    </media>
+  </service>
+  <service>
+    <category>8</category>
+    <unique_service_id>900003</unique_service_id>
+    <service_code>FAKE-IFR</service_code>
+    <service_type>IFR Charts</service_type>
+    <avionics>Synthetic Avionics</avionics>
+    <coverage_desc>Testland IFR</coverage_desc>
+    <version>2601</version>
+    <display_version>2601</display_version>
+    <version_start_date>2026-01-22 00:00:00</version_start_date>
+    <version_end_date>2026-02-19 00:00:00</version_end_date>
+    <filename>fake_ifr_2601.zip</filename>
+    <file_size>4096</file_size>
+    <file_crc>deadbeef</file_crc>
+    <serial_number>FAKE0001</serial_number>
+    <garmin_sec_id>1</garmin_sec_id>
+    <avionics_id>0000000F</avionics_id>
+    <oem_garmin>1</oem_garmin>
+    <media>
+      <card_type>2</card_type>
+    </media>
+  </service>
+  <service>
+    <category>8</category>
+    <unique_service_id>900004</unique_service_id>
+    <service_code>FAKE-VFR</service_code>
+    <service_type>VFR Charts</service_type>
+    <avionics>Synthetic Avionics</avionics>
+    <coverage_desc>Testland VFR</coverage_desc>
+    <version>2601</version>
+    <display_version>2601</display_version>
+    <version_start_date>2026-01-22 00:00:00</version_start_date>
+    <version_end_date>2026-02-19 00:00:00</version_end_date>
+    <filename>fake_vfr_2601.zip</filename>
+    <file_size>4096</file_size>
+    <file_crc>deadbeef</file_crc>
+    <serial_number>FAKE0001</serial_number>
+    <garmin_sec_id>1</garmin_sec_id>
+    <avionics_id>0000000F</avionics_id>
+    <oem_garmin>1</oem_garmin>
+    <media>
+      <card_type>2</card_type>
+    </media>
+  </service>
+  <!-- Category 2 is an update to JDM itself; upstream skips it. -->
+  <service>
+    <category>2</category>
+  </service>
+  <response_code>0x0</response_code>
+</getserviceslist>

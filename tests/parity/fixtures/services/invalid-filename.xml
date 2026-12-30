@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sanitized negative fixture: parent-directory traversal in filename. -->
+<getserviceslist>
+  <service>
+    <category>10</category>
+    <service_code>TESTBADFILE</service_code>
+    <unique_service_id>400001</unique_service_id>
+    <filename>../escape.zip</filename>
+    <version>2401</version>
+    <file_size>10</file_size>
+    <version_start_date>2024-01-01 00:00:00</version_start_date>
+    <version_end_date>2024-01-31 23:59:59</version_end_date>
+  </service>
+  <response_code>0x0</response_code>
+</getserviceslist>

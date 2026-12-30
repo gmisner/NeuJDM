@@ -1,0 +1,133 @@
+{
+  "contract": "policy-enforcement",
+  "status": "draft-for-issue-6",
+  "source": "docs/ARCHITECTURE.md#policy",
+  "notes": [
+    "Draft fixture describing the minimum fail-closed policy outcomes for native tests.",
+    "Issue #6 owns the final policy model, reason codes and service identity rules.",
+    "No native policy interface exists on the current branch; consume this fixture there without copying an evaluator into test scaffolding.",
+    "Unknown policy states, unknown services and mixed-policy bundles must fail closed."
+  ],
+  "policies": ["automatic", "manual_only", "excluded", "unknown"],
+  "boundaries": ["scheduled_download", "user_download", "cached_transfer", "bulk_transfer", "transfer_commit"],
+  "cases": [
+    {
+      "id": "automatic-scheduled-download",
+      "policy": "automatic",
+      "boundary": "scheduled_download",
+      "expected": "allow"
+    },
+    {
+      "id": "automatic-user-download",
+      "policy": "automatic",
+      "boundary": "user_download",
+      "expected": "allow"
+    },
+    {
+      "id": "automatic-transfer-commit",
+      "policy": "automatic",
+      "boundary": "transfer_commit",
+      "expected": "allow_subject_to_other_gates"
+    },
+    {
+      "id": "manual-only-scheduled-download",
+      "policy": "manual_only",
+      "boundary": "scheduled_download",
+      "expected": "block"
+    },
+    {
+      "id": "manual-only-user-download",
+      "policy": "manual_only",
+      "boundary": "user_download",
+      "expected": "allow"
+    },
+    {
+      "id": "manual-only-transfer-commit",
+      "policy": "manual_only",
+      "boundary": "transfer_commit",
+      "expected": "allow_subject_to_other_gates"
+    },
+    {
+      "id": "excluded-scheduled-download",
+      "policy": "excluded",
+      "boundary": "scheduled_download",
+      "expected": "block"
+    },
+    {
+      "id": "excluded-user-download",
+      "policy": "excluded",
+      "boundary": "user_download",
+      "expected": "block"
+    },
+    {
+      "id": "excluded-cached-transfer",
+      "policy": "excluded",
+      "boundary": "cached_transfer",
+      "expected": "block"
+    },
+    {
+      "id": "excluded-bulk-transfer",
+      "policy": "excluded",
+      "boundary": "bulk_transfer",
+      "expected": "block"
+    },
+    {
+      "id": "excluded-transfer-commit",
+      "policy": "excluded",
+      "boundary": "transfer_commit",
+      "expected": "block"
+    },
+    {
+      "id": "unknown-policy-scheduled-download",
+      "policy": "unknown",
+      "boundary": "scheduled_download",
+      "expected": "block"
+    },
+    {
+      "id": "unknown-policy-user-download",
+      "policy": "unknown",
+      "boundary": "user_download",
+      "expected": "block"
+    },
+    {
+      "id": "unknown-policy-transfer-commit",
+      "policy": "unknown",
+      "boundary": "transfer_commit",
+      "expected": "block"
+    },
+    {
+      "id": "mixed-policy-bundle-download",
+      "policy": "mixed_bundle",
+      "boundary": "user_download",
+      "expected": "block_for_review"
+    },
+    {
+      "id": "mixed-policy-bundle-transfer",
+      "policy": "mixed_bundle",
+      "boundary": "transfer_commit",
+      "expected": "block_for_review"
+    },
+    {
+      "id": "ambiguous-service-identity",
+      "policy": "automatic",
+      "boundary": "transfer_commit",
+      "expected": "block_fail_closed",
+      "condition": "ambiguous_identity"
+    },
+    {
+      "id": "missing-explicit-account-selection",
+      "policy": "automatic",
+      "boundary": "transfer_commit",
+      "expected": "block",
+      "condition": "no_explicit_account_selection"
+    }
+  ],
+  "invariants": [
+    "Excluded services are blocked at every download and transfer boundary, including cached files and bulk actions.",
+    "Unknown services require review and fail closed until classified.",
+    "Bundles mixing policies are blocked for review rather than partially applied.",
+    "Transfer requires explicit account selection; no implicit default account.",
+    "No per-aircraft policy overrides in the MVP.",
+    "Policy identity is stable across refresh cycles; ambiguity fails closed."
+  ]
+}

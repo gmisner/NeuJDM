@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sanitized negative fixture: unknown service category. -->
+<getserviceslist>
+  <service>
+    <category>99</category>
+    <service_code>TESTUNKNOWN</service_code>
+    <unique_service_id>400002</unique_service_id>
+    <filename>unknown.zip</filename>
+    <version>2401</version>
+    <file_size>10</file_size>
+    <version_start_date>2024-01-01 00:00:00</version_start_date>
+    <version_end_date>2024-01-31 23:59:59</version_end_date>
+  </service>
+  <response_code>0x0</response_code>
+</getserviceslist>

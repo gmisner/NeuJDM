@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tests/parity/generate_oracle.py",
+  "notes": [
+    "Expected values produced by the upstream Python reference in src/jdmtool.",
+    "Paths are relative to the reference data directory and omit account namespaces.",
+    "Native Swift code must preserve these reference semantics where docs/ARCHITECTURE.md does not require stricter behavior."
+  ],
+  "services": [
+    {
+      "kind": "SimpleService",
+      "fingerprint": [
+        "123456",
+        "TEST12345",
+        "2401"
+      ],
+      "startDate": "2024-01-01T00:00:00",
+      "endDate": "2024-01-31T23:59:59",
+      "coverage": "Antarctica",
+      "media": [
+        {
+          "card_format": "0",
+          "card_type": "2",
+          "required": "1"
+        },
+        {
+          "card_format": "0",
+          "card_type": "2",
+          "filename": "nav_db2.bin",
+          "install_dir": "\\\\ldr_sys\\",
+          "required": "0"
+        }
+      ],
+      "downloads": [
+        {
+          "path": "downloads/navdata_g1000.zip",
+          "size": 1234,
+          "crc32": 439041101,
+          "params": {
+            "unique_service_id": "123456",
+            "service_code": "TEST12345",
+            "version": "2401"
+          }
+        },
+        {
+          "path": "downloads/sff/123456_2401/sff_one.bin",
+          "size": null,
+          "crc32": null,
+          "params": {
+            "unique_service_id": "123456",
+            "service_code": "TEST12345",
+            "version": "2401",
+            "type": "1",
+            "garmin_sec_id": "191",
+            "avionics_id": "FAKEAVIONICS1",
+            "filename": "sff_one.bin"
+          }
+        },
+        {
+          "path": "downloads/sff/123456_2401/sff_two.bin",
+          "size": null,
+          "crc32": null,
+          "params": {
+            "unique_service_id": "123456",
+            "service_code": "TEST12345",
+            "version": "2401",
+            "type": "1",
+            "garmin_sec_id": "191",
+            "avionics_id": "FAKEAVIONICS1",
+            "filename": "sff_two.bin"
+          }
+        },
+        {
+          "path": "downloads/oem/Garmin_2401.zip",
+          "size": 4096,
+          "crc32": null,
+          "params": {
+            "oem": "Garmin",
+            "version": "2401"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "SimpleService",
+      "fingerprint": [
+        "100001",
+        "TESTGNS001",
+        "2402"
+      ],
+      "startDate": "2024-02-01T00:00:00",
+      "endDate": "2024-02-29T23:59:59",
+      "coverage": "Americas",
+      "media": [
+        {
+          "card_format": "0",
+          "card_type": "2",
+          "required": "1"
+        }
+      ],
+      "downloads": [
+        {
+          "path": "downloads/navdata_gns.zip",
+          "size": 2048,
+          "crc32": null,
+          "params": {
+            "unique_service_id": "100001",
+            "service_code": "TESTGNS001",
+            "version": "2402"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "ChartViewService",
+      "fingerprint": [
+        "300001",
+        "TESTCHART01",
+        "2401"
+      ],
+      "startDate": "2024-01-01T00:00:00",
+      "endDate": "2024-01-31T23:59:59",
+      "coverage": "Americas, Europe",
+      "media": [
+        {
+          "card_format": "0",
+          "card_type": "2",
+          "required": "1"
+        }
+      ],
+      "downloads": [
+        {
+          "path": "downloads/chart_americas.zip",
+          "size": 1024,
+          "crc32": 43981,
+          "params": {
+            "unique_service_id": "300001",
+            "service_code": "TESTCHART01",
+            "version": "2401"
+          }
+        },
+        {
+          "path": "downloads/chart_europe.zip",
+          "size": 1025,
+          "crc32": 43982,
+          "params": {
+            "unique_service_id": "300002",
+            "service_code": "TESTCHART02",
+            "version": "2401"
+          }
+        }
+      ]
+    }
+  ],
+  "accountFixtures": {
+    "account-a": [
+      {
+        "kind": "SimpleService",
+        "fingerprint": [
+          "200001",
+          "TESTSHARED",
+          "2501"
+        ],
+        "startDate": "2025-01-01T00:00:00",
+        "endDate": "2025-01-31T23:59:59",
+        "coverage": "Americas",
+        "media": [
+          {
+            "card_format": "0",
+            "card_type": "2",
+            "required": "1"
+          }
+        ],
+        "downloads": [
+          {
+            "path": "downloads/shared_identity.zip",
+            "size": 512,
+            "crc32": 305419896,
+            "params": {
+              "unique_service_id": "200001",
+              "service_code": "TESTSHARED",
+              "version": "2501"
+            }
+          }
+        ]
+      }
+    ],
+    "account-b": [
+      {
+        "kind": "SimpleService",
+        "fingerprint": [
+          "200001",
+          "TESTSHARED",
+          "2501"
+        ],
+        "startDate": "2025-01-01T00:00:00",
+        "endDate": "2025-01-31T23:59:59",
+        "coverage": "Americas",
+        "media": [
+          {
+            "card_format": "0",
+            "card_type": "2",
+            "required": "1"
+          }
+        ],
+        "downloads": [
+          {
+            "path": "downloads/shared_identity.zip",
+            "size": 512,
+            "crc32": 305419896,
+            "params": {
+              "unique_service_id": "200001",
+              "service_code": "TESTSHARED",
+              "version": "2501"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "checksums": {
+    "empty": {
+      "length": 0,
+      "crc32q": 0,
+      "sfx": 0,
+      "featUnlk": 4294967295
+    },
+    "hello-world": {
+      "length": 11,
+      "crc32q": 329945942,
+      "sfx": 3445609249,
+      "featUnlk": 4072009338
+    },
+    "fixture-payload": {
+      "length": 42,
+      "crc32q": 3133171736,
+      "sfx": 213989743,
+      "featUnlk": 4098703148
+    }
+  },
+  "errorCases": {
+    "empty-filename": "Bad filename: ''",
+    "slash-filename": "Bad filename: 'dir/file.zip'",
+    "backslash-filename": "Bad filename: 'dir\\\\file.zip'",
+    "traversal-filename": "Bad filename: '../escape.zip'",
+    "invalid-filename-fixture": "Bad filename: '../escape.zip'",
+    "unsupported-category-fixture": "Unsupported service category: '99'",
+    "missing-file-fixture": "Missing 'filename'",
+    "missing-services-xml": "Need to refresh the services first"
+  },
+  "downloadReferenceBehavior": {
+    "success": {
+      "outcome": "success",
+      "finalExists": true,
+      "stageExists": false,
+      "finalBytes": 42
+    },
+    "success-without-crc": {
+      "outcome": "success",
+      "finalExists": true,
+      "stageExists": false,
+      "finalBytes": 42
+    },
+    "crc-mismatch": {
+      "outcome": "error",
+      "errorType": "DownloaderException",
+      "errorContains": "Invalid checksum",
+      "finalExists": false,
+      "stageExists": true
+    },
+    "http-error": {
+      "outcome": "error",
+      "errorType": "DownloaderException",
+      "errorContains": "Unexpected response",
+      "finalExists": false,
+      "stageExists": false
+    }
+  }
+}

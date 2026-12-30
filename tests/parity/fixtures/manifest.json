@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "sanitization": [
+    "All fixture values are synthetic; no real credentials, tokens, account data or licensed charts are included.",
+    "Emails use the reserved example.com domain.",
+    "Fixtures are derived from the public upstream jdmtool repository test shapes with Apache-2.0 notices preserved in the repository root."
+  ],
+  "files": [
+    {
+      "path": "accounts/account-a/services.xml",
+      "bytes": 1030,
+      "sha256": "d5d335235c89cab4a5d7ef7dd614ffcab856c7982fd8d24c9b10a68e651fbc89"
+    },
+    {
+      "path": "accounts/account-b/services.xml",
+      "bytes": 1094,
+      "sha256": "8a9496efe758bc5223a11b1c5474b27e873f204fa08668a730044cc96421b6af"
+    },
+    {
+      "path": "contracts/account_isolation_cases.json",
+      "bytes": 1988,
+      "sha256": "b9fde92831b6e99dc6ef3a13ac8a8e5b7d8071b564c4bb8b23f85f4761a175c6"
+    },
+    {
+      "path": "contracts/download_integrity_cases.json",
+      "bytes": 4362,
+      "sha256": "102d51b4110397deaf62dda32831c196bcdba543a06e944fecb2b1779b91da40"
+    },
+    {
+      "path": "contracts/policy_cases.json",
+      "bytes": 4086,
+      "sha256": "7250145f4594263c317c0d21097d30c050469f3c4a97a12822d8465021cb86f9"
+    },
+    {
+      "path": "downloads/sample.bin",
+      "bytes": 42,
+      "sha256": "7438c92db218bd427a5f92ce42f4cfbbbba96b9c22163072f251233f40d8dfc2"
+    },
+    {
+      "path": "services/invalid-filename.xml",
+      "bytes": 561,
+      "sha256": "7182b3a8b0259f4dffd82c1724a7ac0ceaf15b0cd148063d68908e39bd550945"
+    },
+    {
+      "path": "services/missing-file.xml",
+      "bytes": 508,
+      "sha256": "8cb009b68a000259319a62d12fc9634cbcc2e6240cef23812ada52dbac28161d"
+    },
+    {
+      "path": "services/services.xml",
+      "bytes": 6281,
+      "sha256": "0fe29889ef68a39191bb84b6d445951d207ce6b0257ee13d38bf89c46f999c17"
+    },
+    {
+      "path": "services/unsupported-category.xml",
+      "bytes": 545,
+      "sha256": "288085bcb9b685ae028dd29462da560dc721fb76f8a8f507b224e9aaa2bed04c"
+    }
+  ]
+}

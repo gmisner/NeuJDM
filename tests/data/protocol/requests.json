@@ -1,0 +1,123 @@
+{
+  "note": "Synthetic description of what upstream sends. Never send these from tests.",
+  "base_url": "https://jsum.jeppesen.com/jsum",
+  "requests": {
+    "login": {
+      "method": "GET",
+      "path": "verifylogin.php",
+      "headers": [
+        "Date"
+      ],
+      "authenticated": true,
+      "params": {
+        "username": "<username>",
+        "pwhash": "<pwhash>",
+        "jdam_version": "3.16.0.2",
+        "client_type": "jdmx_win",
+        "cov_check": "<cov_check>"
+      },
+      "response": "XML, login_valid == TRUE"
+    },
+    "services": {
+      "method": "GET",
+      "path": "getserviceslist.php",
+      "headers": [
+        "Date"
+      ],
+      "authenticated": true,
+      "params": {
+        "username": "<username>",
+        "pwhash": "<pwhash>",
+        "jdam_version": "3.16.0.2",
+        "client_type": "jdmx_win",
+        "cov_check": "<cov_check>"
+      },
+      "response": "XML, response_code == 0x0"
+    },
+    "keychain": {
+      "method": "GET",
+      "path": "downloadgarminkeychainfile",
+      "headers": [
+        "Date"
+      ],
+      "authenticated": true,
+      "params": {
+        "username": "<username>",
+        "pwhash": "<pwhash>",
+        "jdam_version": "3.16.0.2",
+        "client_type": "jdmx_win",
+        "cov_check": "<cov_check>"
+      },
+      "response": "opaque bytes, unchecked"
+    },
+    "database": {
+      "method": "GET",
+      "path": "DownloadJDMService",
+      "headers": [
+        "Date"
+      ],
+      "authenticated": true,
+      "params": {
+        "unique_service_id": "<unique_service_id>",
+        "service_code": "<service_code>",
+        "version": "<version>",
+        "username": "<username>",
+        "pwhash": "<pwhash>",
+        "jdam_version": "3.16.0.2",
+        "client_type": "jdmx_win",
+        "cov_check": "<cov_check>"
+      },
+      "response": "bytes, CRC32 if file_crc present"
+    },
+    "sff": {
+      "method": "GET",
+      "path": "downloadsff",
+      "headers": [
+        "Date"
+      ],
+      "authenticated": true,
+      "params": {
+        "unique_service_id": "<unique_service_id>",
+        "service_code": "<service_code>",
+        "version": "<version>",
+        "type": "<type>",
+        "garmin_sec_id": "<garmin_sec_id>",
+        "avionics_id": "<avionics_id>",
+        "filename": "<filename>",
+        "username": "<username>",
+        "pwhash": "<pwhash>",
+        "jdam_version": "3.16.0.2",
+        "client_type": "jdmx_win",
+        "cov_check": "<cov_check>"
+      },
+      "response": "bytes, unchecked"
+    },
+    "oem": {
+      "method": "GET",
+      "path": "DownloadOEMPackage.php",
+      "headers": [
+        "Date"
+      ],
+      "authenticated": false,
+      "params": {
+        "oem": "<oem>",
+        "version": "<version>",
+        "jdam_version": "3.16.0.2",
+        "client_type": "jdmx_win",
+        "cov_check": "<cov_check>"
+      },
+      "response": "bytes, unchecked"
+    }
+  },
+  "vectors": {
+    "pwhash": {
+      "password": "example-password",
+      "base64_md5": "zEQ27/FJupdhqqwHs2Ng6g=="
+    },
+    "cov_check": {
+      "utc": "2026-01-02T03:04:05Z",
+      "date": "Fri Jan 02 03:04:05 2026",
+      "md5_hex": "6c7483449035574132ce9123ca4b2e7a"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic. Upstream only reads ./login_valid. -->
+<verifylogin>
+  <login_valid>TRUE</login_valid>
+</verifylogin>

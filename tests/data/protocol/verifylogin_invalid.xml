@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic. Anything other than TRUE is a failed login. -->
+<verifylogin>
+  <login_valid>FALSE</login_valid>
+</verifylogin>

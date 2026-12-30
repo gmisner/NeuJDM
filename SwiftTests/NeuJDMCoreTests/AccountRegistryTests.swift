@@ -98,6 +98,25 @@ final class AccountRegistryTests: XCTestCase {
         XCTAssertEqual(try registry.state(String.self, for: .servicePolicies, in: second), "excluded")
     }
 
+    func testMissingPublishedRecordIsReportedAndStagingIsIgnored() throws {
+        let root = try temporaryRoot()
+        let registry = AccountRegistry(root: root)
+        let damaged = try registry.register(displayName: "Damaged")
+        let healthy = try registry.register(displayName: "Healthy")
+        try FileManager.default.removeItem(at: accountFile(root, damaged.namespace, "account.json"))
+        let staged = root.appendingPathComponent("accounts/.register-\(UUID().uuidString.lowercased())")
+        try FileManager.default.createDirectory(at: staged, withIntermediateDirectories: false)
+
+        let listings = try registry.accounts()
+        XCTAssertEqual(listings.count, 2)
+        XCTAssertEqual(listings.first { $0.namespace == damaged.namespace }?.result,
+                       .failure(.invalidDocument(resource: "account.json")))
+        XCTAssertEqual(listings.first { $0.namespace == healthy.namespace }?.result, .success(healthy))
+        XCTAssertThrowsError(try registry.account(in: damaged.namespace)) {
+            XCTAssertEqual($0 as? AccountStorageError, .invalidDocument(resource: "account.json"))
+        }
+    }
+
     func testFuturePolicyVersionIsPreservedAndDiscoveryStillWorks() throws {
         let root = try temporaryRoot()
         let registry = AccountRegistry(root: root)
@@ -172,7 +191,11 @@ final class AccountRegistryTests: XCTestCase {
         }) {
             XCTAssertEqual($0 as? EditFailure, .aborted)
         }
-        XCTAssertEqual(try probeLockFromOtherProcess(firstLock), 0)
+        let probeStatus = try probeLockFromOtherProcess(firstLock)
+        guard probeStatus == 0 else {
+            XCTFail("Expected the account lock to be released, probe status was \(probeStatus)")
+            return
+        }
         XCTAssertEqual(try registry.state(Int.self, for: .discoveryCache, in: first), 7)
     }
 

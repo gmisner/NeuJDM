@@ -48,19 +48,25 @@ public struct AccountRegistry: Sendable {
         let namespace = AccountNamespace(accountID: UUID())
         let settings = AccountSettings(displayName: displayName, isEnabled: isEnabled)
         guard settings.hasDisplayName else { throw AccountStorageError.emptyDisplayName }
-        let folder = accountDirectory(namespace)
+        let staging = directory.appendingPathComponent(".register-\(namespace.directoryName)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
         } catch {
             throw AccountStorageError.unavailable(resource: "accounts")
         }
+        defer { try? FileManager.default.removeItem(at: staging) }
 
-        guard let lock = try AccountFileLock(in: folder) else {
+        guard let lock = try AccountFileLock(in: staging) else {
             throw AccountStorageError.unavailable(resource: "accounts")
         }
         defer { lock.release() }
-        try Self.write(settings, named: Self.accountFile, in: folder, namespace: namespace)
+        try Self.write(settings, named: Self.accountFile, in: staging, namespace: namespace)
+        do {
+            try FileManager.default.moveItem(at: staging, to: accountDirectory(namespace))
+        } catch {
+            throw AccountStorageError.unavailable(resource: "accounts")
+        }
         return Account(namespace: namespace, settings: settings)
     }
 
@@ -166,19 +172,15 @@ public struct AccountRegistry: Sendable {
         let folder = accountDirectory(namespace)
         guard let lock = try AccountFileLock(in: folder) else { throw AccountStorageError.notRegistered }
         defer { lock.release() }
-        guard let account = try Self.readAccount(in: folder, namespace: namespace) else {
-            throw AccountStorageError.notRegistered
-        }
+        let account = try Self.readAccount(in: folder, namespace: namespace)
         return try operation(folder, account)
     }
 
     private static func readAccount(
         in folder: URL, namespace: AccountNamespace
-    ) throws(AccountStorageError) -> Account? {
-        guard let settings = try read(AccountSettings.self, named: accountFile, in: folder, namespace: namespace) else {
-            return nil
-        }
-        guard settings.hasDisplayName else {
+    ) throws(AccountStorageError) -> Account {
+        guard let settings = try read(AccountSettings.self, named: accountFile, in: folder, namespace: namespace),
+              settings.hasDisplayName else {
             throw .invalidDocument(resource: accountFile)
         }
         return Account(namespace: namespace, settings: settings)

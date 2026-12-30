@@ -3,8 +3,8 @@ import Foundation
 
 /// The upstream login request and response (docs/protocol/AUTH.md).
 ///
-/// Whether the provider's license allows a third-party client is unresolved.
-/// Nothing in the app or agent calls this against the live service yet.
+/// Nothing in the app or agent calls this yet. Live use needs a separate test
+/// plan (docs/protocol/AUTH.md).
 public struct ProtocolClient: Sendable {
     static let baseURL = "https://jsum.jeppesen.com/jsum"
     static let jdamVersion = "3.16.0.2"

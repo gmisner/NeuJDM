@@ -36,8 +36,11 @@ Every mixed bundle stays blocked, as `UPSTREAM.md` asks. The architecture says
 ## License scope (for #6)
 
 As reported by the owner on 2026-12-31: the subscription for the owner's
-aircraft is licensed for charts, terrain, SafeTaxi, airport data, navigation
+aircraft is licensed for ChartView, terrain, SafeTaxi, airport data, navigation
 data and obstacles, and third-party client use is allowed.
+
+A license says nothing about G5000 compatibility, which still needs its own
+validation (see the architecture).
 
 Being licensed does not approve a service. The real `service_type` values for
 these are unverified, so nothing maps them automatically, and the owner's

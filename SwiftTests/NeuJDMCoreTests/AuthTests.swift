@@ -488,7 +488,9 @@ final class AuthServiceRaceTests: XCTestCase {
         }
         await attempt.waitForInvalidation()
         await check.waitForInvalidation()
-        XCTAssertNil(try store.credential(for: accountA))
+        // Runs only once signOut suspends, which is after it has deleted.
+        let during = try await service.state(of: accountA)
+        XCTAssertEqual(during, .signedOut)
         XCTAssertFalse(signedOut.with { $0 }, "returned while requests were still in flight")
 
         attempt.answer("TRUE")

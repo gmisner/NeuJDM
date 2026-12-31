@@ -3,11 +3,21 @@
 Port of the upstream login in `src/jdmtool/downloader.py`. The full protocol map
 is `UPSTREAM.md` in this folder (PR #20).
 
-**Not for live use yet.** Upstream identifies itself as the official Windows JDM
-client, and whether Jeppesen's license allows a third-party client to do that is
-unknown. The owner has to decide that before anyone signs in with a real account.
-Nothing in the app or background agent calls this code today, and tests use only
-fakes.
+**Licensing (owner statements, relayed by the project manager thread):** the
+owner has confirmed third-party client permission. The license scope is a
+Jeppesen subscription for one specific aircraft, covering ChartView, terrain,
+SafeTaxi, airport data, navigation data and obstacles. The aircraft identifier
+is left out because this repository is public. No written confirmation from
+Jeppesen is in this repository. The permission does not extend past that scope.
+
+A license scope says nothing about G5000 compatibility. No database type,
+including ChartView, is validated for the G5000; that is separate work (#12).
+
+**No live testing is authorized.** No live sign-in and no entitlement or other
+authenticated traffic without a separate, explicit test plan, which should also
+settle whether sending upstream's client identification values is covered.
+Upstream identifies itself as the official Windows JDM client. Nothing in the app
+or background agent calls this code today, and tests use only fakes.
 
 ## Interfaces
 

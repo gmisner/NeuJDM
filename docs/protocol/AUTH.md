@@ -40,7 +40,11 @@ anything; call `signOut` for that.
   provider for it in that process. The result is not persisted, so each process
   (app, agent, or a restart) tries it once more.
 - Outages, bad statuses and unreadable bodies never mark a credential rejected.
-- A sign-in or sign-out supersedes calls for that account still in flight.
+- Overlapping calls for one account: the latest sign-in wins; a successful
+  sign-in or a sign-out makes older verifications stale (`superseded`), while a
+  failed sign-in does not; overlapping verifications share one request.
+- `signOut` cancels sign-ins and verifications in flight and returns only after
+  they finish.
 - Errors carry no URL, body or underlying error.
 - Redirects are refused.
 

@@ -325,26 +325,6 @@ final class AuthServiceTests: XCTestCase {
         XCTAssertEqual(state, .unverified)
     }
 
-    func testSignOutDuringSignInDoesNotStoreTheCredential() async throws {
-        let keychain = FakeKeychain()
-        let (started, startedContinuation) = AsyncStream<Void>.makeStream()
-        let (release, releaseContinuation) = AsyncStream<Void>.makeStream()
-        let transport = FakeTransport { _ in
-            startedContinuation.yield()
-            for await _ in release { break }
-            return (xml("TRUE"), 200)
-        }
-        let service = makeService(keychain, transport)
-
-        let signIn = Task { try await service.signIn(accountA, username: "u", password: "fake") }
-        for await _ in started { break }
-        try await service.signOut(accountA)
-        releaseContinuation.yield()
-
-        await assertThrows(.superseded) { try await signIn.value }
-        XCTAssertTrue(keychain.items.with { $0.isEmpty })
-    }
-
     func testFailedDeletionIsReported() async throws {
         let keychain = FakeKeychain()
         let service = makeService(keychain, .answering(xml("TRUE")))
@@ -356,6 +336,217 @@ final class AuthServiceTests: XCTestCase {
 
         let state = try await service.state(of: accountA)
         XCTAssertEqual(state, .unverified)
+    }
+}
+
+/// Holds each request until the test answers it. It does not react to task
+/// cancellation, so a test decides exactly when a superseded call returns.
+private final class GatedTransport: HTTPTransport {
+    private typealias Reply = CheckedContinuation<(body: Data, status: Int), any Error>
+    private let replies = Locked<[Reply]>([])
+    let sent = Locked(0)
+    let invalidated = Locked(false)
+    let arrivals: AsyncStream<Void>
+    let invalidations: AsyncStream<Void>
+    private let arrived: AsyncStream<Void>.Continuation
+    private let wasInvalidated: AsyncStream<Void>.Continuation
+
+    init() {
+        (arrivals, arrived) = AsyncStream.makeStream()
+        (invalidations, wasInvalidated) = AsyncStream.makeStream()
+    }
+
+    func send(_ request: URLRequest) async throws -> (body: Data, status: Int) {
+        try await withCheckedThrowingContinuation { reply in
+            replies.with { $0.append(reply) }
+            sent.with { $0 += 1 }
+            arrived.yield()
+        }
+    }
+
+    func invalidate() {
+        invalidated.with { $0 = true }
+        wasInvalidated.yield()
+    }
+
+    func waitForRequest() async {
+        for await _ in arrivals { return }
+    }
+
+    func waitForInvalidation() async {
+        for await _ in invalidations { return }
+    }
+
+    /// Answers the oldest unanswered request.
+    func answer(_ loginValid: String) {
+        replies.with { $0.removeFirst() }.resume(returning: (xml(loginValid), 200))
+    }
+}
+
+/// Hands out transports in the order the service asks for them.
+private func makeService(_ store: KeychainCredentialStore, _ transports: [GatedTransport]) -> AuthService {
+    let queue = Locked(transports)
+    return AuthService(store: store, makeTransport: { _ in queue.with { $0.removeFirst() } })
+}
+
+private let oldCredential = Credential(username: "u", passwordHash: "old")
+
+final class AuthServiceRaceTests: XCTestCase {
+    private func storeWithOldCredential() throws -> KeychainCredentialStore {
+        let store = makeStore(FakeKeychain())
+        try store.save(oldCredential, for: accountA)
+        return store
+    }
+
+    func testStaleVerificationCannotOverwriteANewerSignIn() async throws {
+        for staleAnswer in ["FALSE", "TRUE"] {
+            let store = try storeWithOldCredential()
+            let (old, new) = (GatedTransport(), GatedTransport())
+            let service = makeService(store, [old, new])
+
+            let verify = Task { try await service.verify(accountA) }
+            await old.waitForRequest()
+            let signIn = Task { try await service.signIn(accountA, username: "u", password: "new") }
+            await new.waitForRequest()
+            new.answer("TRUE")
+            try await signIn.value
+            old.answer(staleAnswer)
+
+            await assertThrows(.superseded) { try await verify.value }
+            let state = try await service.state(of: accountA)
+            XCTAssertEqual(state, .verified)
+            XCTAssertEqual(try store.credential(for: accountA), try Credential(username: "u", password: "new"))
+            XCTAssertFalse(new.invalidated.with { $0 })
+        }
+    }
+
+    func testFailedSignInDoesNotDiscardARejection() async throws {
+        let store = try storeWithOldCredential()
+        let (old, attempt) = (GatedTransport(), GatedTransport())
+        let service = makeService(store, [old, attempt])
+
+        let verify = Task { try await service.verify(accountA) }
+        await old.waitForRequest()
+        let signIn = Task { try await service.signIn(accountA, username: "u", password: "typo") }
+        await attempt.waitForRequest()
+        attempt.answer("FALSE")
+        await assertThrows(.rejected) { try await signIn.value }
+        old.answer("FALSE")
+
+        await assertThrows(.rejected) { try await verify.value }
+        let state = try await service.state(of: accountA)
+        XCTAssertEqual(state, .rejected)
+    }
+
+    func testOverlappingVerificationsShareOneRequestAndKeepTheRejection() async throws {
+        let transport = GatedTransport()
+        let service = makeService(try storeWithOldCredential(), [transport])
+
+        let first = Task { try await service.verify(accountA) }
+        await transport.waitForRequest()
+        let second = Task { try await service.verify(accountA) }
+        while await service.verifyWaiters[accountA, default: 0] < 2 { await Task.yield() }
+        transport.answer("FALSE")
+
+        await assertThrows(.rejected) { try await first.value }
+        await assertThrows(.rejected) { try await second.value }
+        await assertThrows(.rejected) { try await service.verify(accountA) }
+        XCTAssertEqual(transport.sent.with { $0 }, 1)
+        let state = try await service.state(of: accountA)
+        XCTAssertEqual(state, .rejected)
+    }
+
+    func testCredentialChangedElsewhereMakesVerificationStale() async throws {
+        let store = try storeWithOldCredential()
+        let transport = GatedTransport()
+        let service = makeService(store, [transport])
+
+        let verify = Task { try await service.verify(accountA) }
+        await transport.waitForRequest()
+        try store.save(Credential(username: "u", passwordHash: "other"), for: accountA)
+        transport.answer("FALSE")
+
+        await assertThrows(.superseded) { try await verify.value }
+        let state = try await service.state(of: accountA)
+        XCTAssertEqual(state, .unverified)
+    }
+
+    func testSignOutCancelsAndAwaitsInFlightSignInAndVerification() async throws {
+        let store = try storeWithOldCredential()
+        let (check, attempt) = (GatedTransport(), GatedTransport())
+        let service = makeService(store, [check, attempt])
+
+        let verify = Task { try await service.verify(accountA) }
+        await check.waitForRequest()
+        let signIn = Task { try await service.signIn(accountA, username: "u", password: "new") }
+        await attempt.waitForRequest()
+
+        let signedOut = Locked(false)
+        let signOut = Task {
+            try await service.signOut(accountA)
+            signedOut.with { $0 = true }
+        }
+        await attempt.waitForInvalidation()
+        await check.waitForInvalidation()
+        XCTAssertNil(try store.credential(for: accountA))
+        XCTAssertFalse(signedOut.with { $0 }, "returned while requests were still in flight")
+
+        attempt.answer("TRUE")
+        await assertThrows(.superseded) { try await signIn.value }
+        XCTAssertFalse(signedOut.with { $0 }, "returned while a verification was still in flight")
+        check.answer("TRUE")
+        await assertThrows(.superseded) { try await verify.value }
+        try await signOut.value
+
+        XCTAssertNil(try store.credential(for: accountA))
+        let state = try await service.state(of: accountA)
+        XCTAssertEqual(state, .signedOut)
+    }
+
+    func testSignOutAlsoAwaitsASignInThatWasAlreadyReplaced() async throws {
+        let store = makeStore(FakeKeychain())
+        let (first, second) = (GatedTransport(), GatedTransport())
+        let service = makeService(store, [first, second])
+
+        let earlier = Task { try await service.signIn(accountA, username: "u", password: "1") }
+        await first.waitForRequest()
+        let later = Task { try await service.signIn(accountA, username: "u", password: "2") }
+        await second.waitForRequest()
+        await first.waitForInvalidation()
+
+        let signedOut = Locked(false)
+        let signOut = Task {
+            try await service.signOut(accountA)
+            signedOut.with { $0 = true }
+        }
+        await second.waitForInvalidation()
+        second.answer("TRUE")
+        await assertThrows(.superseded) { try await later.value }
+        XCTAssertFalse(signedOut.with { $0 })
+        first.answer("TRUE")
+        await assertThrows(.superseded) { try await earlier.value }
+        try await signOut.value
+
+        XCTAssertNil(try store.credential(for: accountA))
+    }
+
+    func testCancellingSignInStoresNothing() async throws {
+        let store = makeStore(FakeKeychain())
+        let transport = GatedTransport()
+        let service = makeService(store, [transport])
+
+        let signIn = Task { try await service.signIn(accountA, username: "u", password: "1") }
+        await transport.waitForRequest()
+        signIn.cancel()
+        transport.answer("TRUE")
+
+        do {
+            try await signIn.value
+            XCTFail("expected cancellation")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+        XCTAssertNil(try store.credential(for: accountA))
     }
 }
 

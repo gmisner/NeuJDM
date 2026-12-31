@@ -3,8 +3,8 @@ import Foundation
 
 /// The upstream login request and response (docs/protocol/AUTH.md).
 ///
-/// Licensing confirmation is pending, so nothing may call this against the live
-/// service yet (docs/protocol/AUTH.md). Nothing in the app or agent does.
+/// Live use is not authorized without a separate test plan, and is limited to the
+/// licensed scope (docs/protocol/AUTH.md). Nothing in the app or agent calls this.
 public struct ProtocolClient: Sendable {
     static let baseURL = "https://jsum.jeppesen.com/jsum"
     static let jdamVersion = "3.16.0.2"

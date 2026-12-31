@@ -3,16 +3,18 @@
 Port of the upstream login in `src/jdmtool/downloader.py`. The full protocol map
 is `UPSTREAM.md` in this folder (PR #20).
 
-**Licensing: confirmation pending, not cleared.** Upstream identifies itself as
-the official Windows JDM client. The owner will confirm whether this use is
-permitted for the specific Jeppesen subscription and aircraft data. No
-confirmation has arrived yet.
+**Licensing (owner statements, relayed by the project manager thread):** the
+owner has confirmed third-party client permission. The license scope is a
+Jeppesen subscription for one specific aircraft, covering charts, terrain,
+SafeTaxi, airport data, navigation data and obstacles. The aircraft identifier
+is left out because this repository is public. No written confirmation from
+Jeppesen is in this repository. The permission does not extend past that scope.
 
-**Not for live use:** until that specific confirmation arrives, there is no live
-sign-in and no entitlement or other authenticated traffic. After it, live use
-still needs a separate, explicit test plan, which should also settle whether
-sending upstream's client identification values is covered. Nothing in the app or
-background agent calls this code today, and tests use only fakes.
+**No live testing is authorized.** No live sign-in and no entitlement or other
+authenticated traffic without a separate, explicit test plan, which should also
+settle whether sending upstream's client identification values is covered.
+Upstream identifies itself as the official Windows JDM client. Nothing in the app
+or background agent calls this code today, and tests use only fakes.
 
 ## Interfaces
 

@@ -48,9 +48,9 @@ The "Licensed" column is different. **Owner-stated** means the owner told us the
 | SafeTaxi | Documented (names only) | Owner-stated | None | None | None | None | **No** |
 | Basemap | Documented (names only) | Not mentioned | None | None | None | None | **No** |
 | Airport directory | Documented (names only) | Owner-stated as "airport data", product to confirm | None | None | None | None | **No** |
-| ChartView | Lead | Owner-stated as "charts", product to confirm | None | None | None | None | **No**, plus unlock check |
-| FliteCharts | Documented (folder only) | Unclear, see "charts" | None | None | None | None | **No**, Garmin product |
-| IFR/VFR charts | None | Unclear, see "charts" | None | None | None | None | **No**, sectionals excluded by policy |
+| ChartView | Lead | Owner-stated | None | None | None | None | **No**, plus unlock check |
+| FliteCharts | Documented (folder only) | Not in stated scope | None | None | None | None | **No**, Garmin product |
+| IFR/VFR charts | None | Not in stated scope | None | None | None | None | **No**, sectionals excluded by policy |
 
 Repeat the whole matrix for each software configuration:
 
@@ -174,6 +174,6 @@ The owner can move this forward without any code:
 3. Ask Jeppesen: "Does JDM support this Latitude configuration, which services and cards, and are SFF files required?"
 4. Ask the operator's maintenance or airworthiness authority about media prepared by a third-party tool.
 5. Find the third-party client confirmation and check who gave it, when, and whether it covers generating card security files. Keep the original private and record only a summary here.
-6. Say exactly which products "charts" and "airport data" mean, and whether basemap is included.
+6. Say exactly which product "airport data" means, and whether basemap is included.
 
 Issue #12 should stay open until G0 to G2 have evidence and an independent reviewer has checked this work.

@@ -78,12 +78,12 @@ On 2026-12-31 the owner clarified which data the aircraft is licensed for, and s
 | Obstacles | Obstacles | Same, plus which of the two part numbers applies |
 | SafeTaxi | SafeTaxi | Same, plus which of the two part numbers applies |
 | Airport data | Probably the airport directory | **Which product this means.** "Airport data" is not a Garmin database name |
-| Charts | Probably ChartView | **Which product this means.** It could be ChartView, FliteCharts or IFR/VFR charts. ChartView also needs an unlock on the aircraft |
+| ChartView | ChartView | Coverage, file details and JDM output, plus whether the ChartView unlock is installed on the aircraft |
 
 Limits on what this tells us:
 
 - **Basemap was not mentioned**, so treat it as unconfirmed.
-- **"Charts" does not lift the sectional exclusion.** IFR/VFR sectional services stay blocked for the owner's account, even if the license covers them.
+- **The chart license is ChartView specifically.** FliteCharts and IFR/VFR charts are not in the stated scope. IFR/VFR sectional services stay blocked by policy for the owner's account.
 - **The third-party confirmation isn't on file.** We need to know who gave it, when, in what form, and what it covers. Downloading with another client is one thing. Generating the card's security files is another, and we can't assume permission for one includes the other.
 - **It is a licensing answer, not an airworthiness one.** The [regulatory question](#regulatory-context) is still open.
 

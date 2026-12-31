@@ -31,8 +31,17 @@ Every mixed bundle stays blocked, as `UPSTREAM.md` asks. The architecture says
 
 - Fetching and keeping the last good copy. The fetch has to respect
   `AuthService`'s rejected state, which needs a change to the auth code.
-- Live access stays gated. Licensing permission for the specific Jeppesen
-  subscription and aircraft data is still pending the owner's confirmation.
+- Live access. It stays gated, and all work so far uses synthetic fixtures.
+
+## License scope (for #6)
+
+As reported by the owner on 2026-12-31: the subscription for the owner's
+aircraft is licensed for charts, terrain, SafeTaxi, airport data, navigation
+data and obstacles, and third-party client use is allowed.
+
+Being licensed does not approve a service. The real `service_type` values for
+these are unverified, so nothing maps them automatically, and the owner's
+sectional chart exclusion in the architecture still applies.
 - Download artifacts (filename, size, CRC, SFF, OEM, media). That's #7, which
   also has to validate any server string used in a path.
 - Stability of identifiers, field values and bundle shape against real

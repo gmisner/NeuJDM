@@ -3,16 +3,16 @@
 Port of the upstream login in `src/jdmtool/downloader.py`. The full protocol map
 is `UPSTREAM.md` in this folder (PR #20).
 
-**Licensing:** the owner confirmed that Jeppesen will allow NeuJDM to act as a
-third-party client (relayed by the project manager thread, 2026-12-30). No
-written confirmation from Jeppesen is in this repository. This replaces the open
-licensing decision noted in `UPSTREAM.md`.
+**Licensing: confirmation pending, not cleared.** Upstream identifies itself as
+the official Windows JDM client. The owner will confirm whether this use is
+permitted for the specific Jeppesen subscription and aircraft data. No
+confirmation has arrived yet.
 
-**Still no live use:** signing in with a real account or sending authenticated
-traffic needs a separate, explicit test plan. Nothing in the app or background
-agent calls this code today, and tests use only fakes. Upstream's client
-identification values are ported as they are; whether the confirmation covers
-sending them is worth settling in that test plan.
+**Not for live use:** until that specific confirmation arrives, there is no live
+sign-in and no entitlement or other authenticated traffic. After it, live use
+still needs a separate, explicit test plan, which should also settle whether
+sending upstream's client identification values is covered. Nothing in the app or
+background agent calls this code today, and tests use only fakes.
 
 ## Interfaces
 

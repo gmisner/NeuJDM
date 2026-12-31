@@ -1,6 +1,6 @@
 # G5000 compatibility research: Citation Latitude
 
-Issue: JDM-012 (#12). Research date: 2026-12-30. Companion: [G5000 validation plan](../G5000_VALIDATION_PLAN.md).
+Issue: JDM-012 (#12). Research date: 2026-12-30. License scope added 2026-12-31. Companion: [G5000 validation plan](../G5000_VALIDATION_PLAN.md).
 
 > **Status: not validated and not approved for operational use.**
 > This is desk research. Nobody touched an aircraft, a real card, a Jeppesen account or a licensed database.
@@ -22,6 +22,7 @@ Issue: JDM-012 (#12). Research date: 2026-12-30. Companion: [G5000 validation pl
 | **B** | Official document seen only as a search engine excerpt, because the page redirected, was blocked or no longer resolves. Treat as a lead, not proof |
 | **C** | Third-party page |
 | **D** | Upstream source code in this repository. Shows what upstream does, not what a G5000 accepts |
+| **O** | Stated by the owner and passed on by the project manager. We haven't seen the paperwork |
 | **U** | Unknown. No usable public source found |
 
 Bracketed numbers point to the [source list](#sources).
@@ -63,6 +64,28 @@ Other documented points:
 - **ChartView needs an unlock.** It takes a Garmin unlock plus a separate Jeppesen subscription, and goes on **all** supplemental cards for a G5000 [1] (A). A subscription alone does not prove the aircraft can use it.
 - **Coverage limits.** On GDU 6.49 and earlier, the worldwide navigation database hit a size limit, and regional coverages replaced it [9] (B).
 - **Exclusions.** Garmin publishes, each cycle, items removed from the Jeppesen navigation database. Some depend on GDU version [10] (A). A database can load correctly and still be missing a procedure.
+
+## License scope stated by the owner
+
+On 2026-12-31 the owner clarified which data the aircraft is licensed for, and said third-party client use was previously confirmed as allowed (O). The tail number is left out on purpose because this repository is public.
+
+**A license says what the owner may use. It does not show that a file, card or tool works in this G5000.**
+
+| Licensed category (O) | Likely G5000 database | Still unproven |
+|---|---|---|
+| Navigation data | Navigation | Coverage, format for the installed GDU, JDM output |
+| Terrain | Terrain | Same |
+| Obstacles | Obstacles | Same, plus which of the two part numbers applies |
+| SafeTaxi | SafeTaxi | Same, plus which of the two part numbers applies |
+| Airport data | Probably the airport directory | **Which product this means.** "Airport data" is not a Garmin database name |
+| Charts | Probably ChartView | **Which product this means.** It could be ChartView, FliteCharts or IFR/VFR charts. ChartView also needs an unlock on the aircraft |
+
+Limits on what this tells us:
+
+- **Basemap was not mentioned**, so treat it as unconfirmed.
+- **"Charts" does not lift the sectional exclusion.** IFR/VFR sectional services stay blocked for the owner's account, even if the license covers them.
+- **The third-party confirmation isn't on file.** We need to know who gave it, when, in what form, and what it covers. Downloading with another client is one thing. Generating the card's security files is another, and we can't assume permission for one includes the other.
+- **It is a licensing answer, not an airworthiness one.** The [regulatory question](#regulatory-context) is still open.
 
 ## Entitlement and security
 
@@ -136,11 +159,11 @@ This section flags questions. It is not legal or airworthiness advice.
 | E2 | Current Latitude Pilot's Guide and Textron database loading instructions for that configuration | Owner's Textron or Garmin access | Media and loading |
 | E3 | Written confirmation that JDM supports this aircraft, services and card layout | Jeppesen support | JDM comparison |
 | E4 | Full text of the Jeppesen SFF/System ID article | Jeppesen support | Security files |
-| E5 | List of entitled services, with secrets and IDs removed | Owner, from an authorized session | Entitlement and policy |
+| E5 | List of entitled services, with secrets and IDs removed. **Partly answered:** categories stated by the owner. Exact products, coverages and dates still needed | Owner, from an authorized session | Entitlement and policy |
 | E6 | Official JDM output for each card type, as hashes and a file list | Owner, using JDM on non-operational cards | File comparison |
 | E7 | How the avionics react to good, bad and missing files | Approved bench or trainer | Compatibility |
 | E8 | Decision on the regulatory question above | Operator's airworthiness authority | Any operational use |
-| E9 | Permission to analyze and reproduce the security files | Owner's counsel, Jeppesen, Garmin | Writing any G5000 media |
+| E9 | Permission to analyze and reproduce the security files. **Partly answered:** the owner reports that third-party client use is allowed. Need the confirmation itself, and whether it covers security files | Owner to supply the confirmation. Jeppesen, Garmin or counsel if it doesn't cover this | Writing any G5000 media |
 | E10 | Current versions of the advisories used here, plus Garmin SA 23001 "Database Sync", which we could only see by title | Garmin | Procedure review |
 
 ## Assumptions

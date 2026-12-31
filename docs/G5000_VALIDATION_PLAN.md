@@ -4,12 +4,14 @@ Issue: JDM-012 (#12). Evidence and sources: [G5000 compatibility research](resea
 
 > **Current state: every gate is closed. NeuJDM has no approval to write G5000 media or support operational use.**
 > Passing one gate only allows work on the next. It never implies aircraft approval.
+> The owner has stated which data categories are licensed. That is not evidence of compatibility and opens no gate.
 
 ## Ground rules
 
 - Approval covers one exact combination: aircraft type, system software, GDU version, display hardware, database type, coverage, card part number, NeuJDM version and JDM version. Change any of them and the approval lapses.
 - G1000, G3000, G5000H or other Citation results don't count as G5000 Latitude evidence.
 - Missing evidence is a "no", not a "probably".
+- Licensed is not the same as compatible. A license never counts toward the format, baseline, readback or bench columns.
 - The person who writes the transfer code can't approve it.
 - Official JDM stays the working fallback, and its cards are never touched by testing.
 
@@ -18,8 +20,8 @@ Issue: JDM-012 (#12). Evidence and sources: [G5000 compatibility research](resea
 | Gate | What must be true | Evidence needed (gap IDs) | Who signs | Status |
 |---|---|---|---|---|
 | **G0** Identify | Exact configuration recorded. Current Latitude manual and loading procedure in hand | E1, E2 | Owner and maintenance | **Closed** |
-| **G1** Entitle | Services listed and matched to policy. Excluded and unknown services blocked. Jeppesen confirms JDM support | E3, E4, E5 | Owner | **Closed** |
-| **G2** Permit | Written answer on the regulatory question, and permission to analyze and reproduce the file formats | E8 (initial view), E9 | Airworthiness authority, counsel | **Closed** |
+| **G1** Entitle | Services listed and matched to policy. Excluded and unknown services blocked. Jeppesen confirms JDM support | E3, E4, E5 | Owner | **Closed.** Categories stated, exact services not listed |
+| **G2** Permit | Written answer on the regulatory question, and permission to analyze and reproduce the file formats | E8 (initial view), E9 | Airworthiness authority, counsel | **Closed.** Third-party client use reported as allowed, confirmation not on file |
 | **G3** Baseline | Official JDM output captured and shown to be repeatable | E6 | Test lead, independent reviewer | **Closed** |
 | **G4** Match offline | NeuJDM output matches the baseline in a disk folder or image. Every difference explained | G3 and test report | Independent reviewer | **Closed** |
 | **G5** Test card | Write and full readback pass on spare, labeled, non-operational cards | G4 and test report | Independent reviewer | **Closed** |
@@ -36,17 +38,19 @@ Each cell shows the furthest point the evidence supports today.
 - **Lead**: we have only an excerpt, an inference or upstream behavior.
 - **None**: no evidence found.
 
-| Database | Format known | Entitled | JDM baseline | Offline match | Card readback | Bench | Transfer allowed? |
+The "Licensed" column is different. **Owner-stated** means the owner told us the category is licensed. The exact service, coverage and dates are not yet confirmed. See [license scope](research/G5000_COMPATIBILITY.md#license-scope-stated-by-the-owner).
+
+| Database | Format known | Licensed | JDM baseline | Offline match | Card readback | Bench | Transfer allowed? |
 |---|---|---|---|---|---|---|---|
-| Navigation | Documented (names only) | None | None | None | None | None | **No** |
-| Terrain | Documented (names only) | None | None | None | None | None | **No** |
-| Obstacles | Documented (names only) | None | None | None | None | None | **No** |
-| SafeTaxi | Documented (names only) | None | None | None | None | None | **No** |
-| Basemap | Documented (names only) | None | None | None | None | None | **No** |
-| Airport directory | Documented (names only) | None | None | None | None | None | **No** |
-| ChartView | Lead | None | None | None | None | None | **No**, plus unlock check |
-| FliteCharts | Documented (folder only) | None | None | None | None | None | **No**, Garmin product |
-| IFR/VFR charts | None | None | None | None | None | None | **No**, sectionals excluded by policy |
+| Navigation | Documented (names only) | Owner-stated | None | None | None | None | **No** |
+| Terrain | Documented (names only) | Owner-stated | None | None | None | None | **No** |
+| Obstacles | Documented (names only) | Owner-stated | None | None | None | None | **No** |
+| SafeTaxi | Documented (names only) | Owner-stated | None | None | None | None | **No** |
+| Basemap | Documented (names only) | Not mentioned | None | None | None | None | **No** |
+| Airport directory | Documented (names only) | Owner-stated as "airport data", product to confirm | None | None | None | None | **No** |
+| ChartView | Lead | Owner-stated as "charts", product to confirm | None | None | None | None | **No**, plus unlock check |
+| FliteCharts | Documented (folder only) | Unclear, see "charts" | None | None | None | None | **No**, Garmin product |
+| IFR/VFR charts | None | Unclear, see "charts" | None | None | None | None | **No**, sectionals excluded by policy |
 
 Repeat the whole matrix for each software configuration:
 
@@ -155,7 +159,7 @@ After a stop, a reviewer who didn't cause or fix the problem must agree before w
 
 ## Requirements for other issues
 
-- **#5, #6:** keep avionics name, service type, coverage and System ID presence. Treat all G5000 services as "unknown, needs review" until G1.
+- **#5, #6:** keep avionics name, service type, coverage and System ID presence. Treat all G5000 services as "unknown, needs review" until G1. Don't hard-code the owner's license categories as an allowlist, and don't match on a broad word like "charts".
 - **#7:** downloading an entitled G5000 database is separate from transferring it. Show it as "downloaded, not validated for transfer".
 - **#13:** detecting a card is read-only. A Garmin-looking card is not proof of a G5000 card.
 - **#14:** use an exact allowlist that ships **empty**. Never route by `oem_garmin` alone. No manual volume ID, no override flag and no formatting.
@@ -169,5 +173,7 @@ The owner can move this forward without any code:
 2. Get the current Latitude database loading instructions from Textron.
 3. Ask Jeppesen: "Does JDM support this Latitude configuration, which services and cards, and are SFF files required?"
 4. Ask the operator's maintenance or airworthiness authority about media prepared by a third-party tool.
+5. Find the third-party client confirmation and check who gave it, when, and whether it covers generating card security files. Keep the original private and record only a summary here.
+6. Say exactly which products "charts" and "airport data" mean, and whether basemap is included.
 
 Issue #12 should stay open until G0 to G2 have evidence and an independent reviewer has checked this work.

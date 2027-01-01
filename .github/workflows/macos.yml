@@ -25,6 +25,9 @@ jobs:
       - name: Run deterministic tests
         run: swift test
 
+      - name: Run the fixture-only download demo
+        run: swift run NeuJDMFixtureDemo
+
       - name: Verify no Python is bundled in native targets
         run: |
           app=.build/debug/NeuJDMApp
